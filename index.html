@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Caza el Objetivo - 10 Segundos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #280653;
+      color: antiquewhite;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    .panel {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    #tablero {
+      width: 360px;
+      height: 260px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid hsl(0, 12%, 93%);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    #objetivo {
+      width: 55px;
+      height: 55px;
+      background: #ff595e;
+      color: white;
+      font-weight: bold;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 100px;
+      left: 150px;
+      cursor: pointer;
+      user-select: none;
+    }
+    #resultado {
+      margin-top: 15px;
+      font-size: 19px;
+      font-weight: bold;
+      color: #1d3557;
+      min-height: 26px;
+    }
+    #btnReiniciar {
+      margin-top: 8px;
+      padding: 8px 18px;
+      font-size: 15px;
+      background: #948eee;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Caza el Objetivo</h1>
+  <div class="panel">
+    <span>Clics: <b id="puntos">0</b></span>
+    <span>Tiempo: <b id="tiempo">10</b>s</span>
+  </div>
+
+  <div id="tablero">
+    <div id="objetivo">¡Clic!</div>
+  </div>
+
+  <p id="resultado">Haz clic en el objetivo para iniciar los 10 segundos.</p>
+  <button id="btnReiniciar">Jugar de nuevo</button>
+
+  <button onclick="anterior()">← Anterior</button>
+  <button onclick="siguiente()">Siguiente →</button>
+
+  <script>
+    const objetivo = document.getElementById("objetivo");
+    const puntosTexto = document.getElementById("puntos");
+    const tiempoTexto = document.getElementById("tiempo");
+    const resultadoTexto = document.getElementById("resultado");
+    const btnReiniciar = document.getElementById("btnReiniciar");
+
+    let puntos = 0;
+    let tiempo = 10;
+    let jugando = false;
+    let terminado = false;
+    let cuentaAtras = null;
+
+    const colores = ["#ff595e", "#1982c4", "#6a4c93", "#2a9d8f", "#e76f51"];
+
+    function iniciarReloj() {
+      jugando = true;
+      resultadoTexto.innerText = "¡Rápido! Haz los mayores clics posibles.";
+
+      cuentaAtras = setInterval(function () {
+        tiempo--;
+        tiempoTexto.innerText = tiempo;
+
+        if (tiempo <= 0) {
+          clearInterval(cuentaAtras);
+          jugando = false;
+          terminado = true;
+          objetivo.style.cursor = "default";
+          resultadoTexto.innerText = "¡Tiempo terminado! Hiciste " + puntos + " clics en 10 segundos.";
+        }
+      }, 1000);
+    }
+
+    objetivo.addEventListener("click", function () {
+      if (terminado) return;
+
+      // El reloj arranca con tu primer clic
+      if (!jugando) {
+        iniciarReloj();
+      }
+
+      puntos++;
+      puntosTexto.innerText = puntos;
+
+      const nuevaX = Math.floor(Math.random() * 305);
+      const nuevaY = Math.floor(Math.random() * 205);
+
+      objetivo.style.left = nuevaX + "px";
+      objetivo.style.top = nuevaY + "px";
+      objetivo.style.backgroundColor = colores[puntos % colores.length];
+    });
+
+    btnReiniciar.addEventListener("click", function () {
+      clearInterval(cuentaAtras);
+      puntos = 0;
+      tiempo = 10;
+      jugando = false;
+      terminado = false;
+
+      puntosTexto.innerText = "0";
+      tiempoTexto.innerText = "10";
+      objetivo.style.left = "150px";
+      objetivo.style.top = "100px";
+      objetivo.style.backgroundColor = "#ff595e";
+      objetivo.style.cursor = "pointer";
+      resultadoTexto.innerText = "Haz clic en el objetivo para iniciar los 10 segundos.";
+    });
+
+  </script>
+
+</body>
+</html>
